@@ -500,4 +500,18 @@ const _start2=start;start=async function(u){await _start2(u);if(!S.me)return;con
  if(sb==="not")[soundCard(),notifCard()].forEach(x=>e.insertBefore(x,e.lastChild));
  const chips=e.firstChild;if(ad&&chips&&chips.classList.contains("chs"))chips.append(h("button",{class:"chp",onclick:()=>{S.view="inv";render()}},"💼 "+L("Envestisman","Investissement","Investment")));
  return e}}
+ /* ================= v8 : tout le monde voit tout (lecture seule), l’administrateur principal modifie ================= */
+const AL={},OW={};
+["cash","loans","dettes","sales","fb","inv","parts","shopcfg"].forEach(k=>{OW[k]=S[k];Object.defineProperty(S,k,{configurable:true,enumerable:true,get(){return AL[k]||OW[k]},set(v){OW[k]=v}})});
+const asAdmin=f=>{const r=S.me.role;S.me.role="admin";try{return f()}finally{S.me.role=r}};
+const withPerm=(p,f)=>{const m=S.me,had=m.perms&&m.perms[p];m.perms=m.perms||{};m.perms[p]=1;try{return f()}finally{if(had)m.perms[p]=had;else delete m.perms[p]}};
+const readOnly=e=>{e.querySelectorAll(".card").forEach(c=>{const t=(c.querySelector("h2")||{}).textContent||"";if(c.querySelector("input,select,textarea")&&(!c.querySelector(".row")||/🎁|➕ /.test(t)))c.remove()});e.querySelectorAll("button").forEach(b=>{const x=b.textContent.trim();if(/🗑|✏️|🛡️|✆|📒/.test(x)||/^(Peye|Payer|Pay|Ranbouse|Rembourser|Repay)$/.test(x))b.remove()})};
+const _start3=start;start=async function(u){Object.keys(AL).forEach(k=>delete AL[k]);await _start3(u);if(!S.me)return;
+ [["caisse","cash"],["prets","loans"],["dettes","dettes"],["ventes","sales"],["fraisboutik","fb"],["invest","inv"],["partages","parts"]].forEach(([c,k])=>U.push(onSnapshot(collection(db,c),q=>{AL[k]=q.docs.map(d=>({id:d.id,...d.data()}));pub();pubInv();render()},()=>{})));
+ U.push(onSnapshot(doc(db,"shopcfg","main"),s=>{AL.shopcfg=s.exists()?s.data():{};render()},()=>{}))};
+{const _c3=TABS[2][3];TABS[2][3]=()=>{if(can("finance"))return _c3();
+ if(S.view==="dette"||S.view==="rep"){const e=withPerm("finance",S.view==="rep"?repV2:debtV);readOnly(e);collapsify(e,"cash");return e}
+ const e=_c3(),t=[...e.querySelectorAll("h2")].find(x=>/Peman mwen yo|Mes paiements|My payments/.test(x.textContent));if(t){const n=[...t.childNodes].find(y=>y.nodeType===3);if(n)n.nodeValue="💰 "+L("Tout mouvman yo","Tous les mouvements","All transactions")}
+ const bs=[];if(!S.sett.reportPublic)bs.push(bt("📊 "+L("Rapò jeneral","Rapport général","General report"),()=>{S.view="rep";render()},"btn"));if(dcfg().on)bs.push(bt("💳 "+L("Dette tout manm yo","Dettes de tous les membres","All members’ debts"),()=>{S.view="dette";render()},"btn"));
+ const w=h("div",{},bs.length?h("div",{class:"card"},bs):"",withPerm("finance",auditCard));collapsify(w,"cash");const hero=e.querySelector(".hero");if(hero)hero.after(...w.children);return e}}
 </script></body></html>
